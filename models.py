@@ -7,3 +7,6 @@ class Task:
     def __str__(self):
         status = "орындалды" if self._done else "орындалмады"
         return f"Task(title={self._title!r}, deadline={self._deadline!r}, status={status})"
+
+    def complete(self):
+        self._done = True
