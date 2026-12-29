@@ -1,1 +1,1 @@
-MAX_TASKS = 50
+MAX_TASKS = 25
