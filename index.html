@@ -1,0 +1,215 @@
+﻿<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Tracker</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 40px 16px;
+            display: flex;
+            justify-content: center;
+        }
+        .card {
+            background: #fff;
+            padding: 24px 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 560px;
+        }
+        h1 { margin: 0 0 6px; color: #111827; font-size: 24px; }
+        .meta { color: #4b5563; font-size: 14px; margin-bottom: 18px; }
+        .form {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .form input[type="text"] {
+            flex: 1 1 200px;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .form input[type="date"] {
+            padding: 8px 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .btn {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn:hover { background: #1d4ed8; }
+        .btn-danger {
+            background: #dc2626;
+            padding: 6px 10px;
+            font-size: 13px;
+        }
+        .btn-danger:hover { background: #b91c1c; }
+        .btn-small { padding: 6px 10px; font-size: 13px; }
+        .filters {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .filter-btn {
+            background: #e5e7eb;
+            color: #111827;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .filter-btn.active {
+            background: #111827;
+            color: #fff;
+        }
+        .error {
+            color: #dc2626;
+            font-size: 13px;
+            margin-bottom: 10px;
+            min-height: 18px;
+        }
+        .task {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .task-text.done {
+            text-decoration: line-through;
+            color: #6b7280;
+        }
+        .actions { display: flex; gap: 6px; flex-shrink: 0; }
+        .empty { color: #6b7280; font-size: 14px; text-align: center; padding: 16px 0; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Task Tracker</h1>
+        <p class="meta">Қосылған тапсырмалар: <strong id="counter">0 / 25</strong> (MAX_TASKS = 25)</p>
+
+        <form class="form" id="task-form">
+            <input type="text" id="task-title" placeholder="Тапсырма атауы..." required>
+            <input type="date" id="task-deadline" required>
+            <button type="submit" class="btn">Қосу</button>
+        </form>
+
+        <div class="error" id="error-msg"></div>
+
+        <div class="filters">
+            <button type="button" class="filter-btn active" data-filter="all">Барлығы</button>
+            <button type="button" class="filter-btn" data-filter="active">Орындалмаған</button>
+            <button type="button" class="filter-btn" data-filter="done">Орындалған</button>
+        </div>
+
+        <div id="task-list"></div>
+    </div>
+
+    <script>
+        const MAX_TASKS = 25;
+        let currentFilter = 'all';
+
+        let tasks = [
+            { id: 1, title: 'Есеп тапсыру', deadline: '2026-12-30', done: false },
+            { id: 2, title: 'Тест жазу', deadline: '2026-12-31', done: false }
+        ];
+
+        const listEl = document.getElementById('task-list');
+        const counterEl = document.getElementById('counter');
+        const errorEl = document.getElementById('error-msg');
+        const formEl = document.getElementById('task-form');
+        const titleInput = document.getElementById('task-title');
+        const dateInput = document.getElementById('task-deadline');
+
+        function render() {
+            counterEl.textContent = `${tasks.length} / ${MAX_TASKS}`;
+
+            const filtered = tasks.filter(t => {
+                if (currentFilter === 'active') return !t.done;
+                if (currentFilter === 'done') return t.done;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = '<div class="empty">Бұл бөлімде тапсырма жоқ.</div>';
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(t => `
+                <div class="task">
+                    <span class="task-text ${t.done ? 'done' : ''}">
+                        <strong>${t.title}</strong> (${t.deadline})
+                    </span>
+                    <div class="actions">
+                        <button class="btn btn-small" onclick="toggleTask(${t.id})">
+                            ${t.done ? 'Қайтару' : 'Орындалды'}
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteTask(${t.id})">
+                            Өшіру
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleTask(id) {
+            tasks = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+            render();
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            errorEl.textContent = '';
+            render();
+        }
+
+        formEl.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = titleInput.value.trim();
+            const deadline = dateInput.value;
+
+            if (tasks.length >= MAX_TASKS) {
+                errorEl.textContent = `Лимитке жеттіңіз! Ең көбі ${MAX_TASKS} тапсырма қосуға болады.`;
+                return;
+            }
+            if (!title || !deadline) return;
+
+            errorEl.textContent = '';
+            tasks.push({ id: Date.now(), title, deadline, done: false });
+            titleInput.value = '';
+            dateInput.value = '';
+            render();
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                render();
+            });
+        });
+
+        render();
+    </script>
+</body>
+</html>
