@@ -1,4 +1,4 @@
-class Task:
+﻿class Task:
     def __init__(self, title, deadline, done=False):
         self._title = title
         self._deadline = deadline
@@ -19,3 +19,7 @@ class Task:
     def is_done(self):
         """Тапсырманың орындалу күйін қайтарады."""
         return self._done
+    def is_done(self):
+        """Тапсырманың орындалу күйін қайтарады."""
+        return self._done
+
