@@ -4,6 +4,9 @@ class Task:
         self._deadline = deadline
         self._done = done
 
+    def complete(self):
+        self._done = True
+
     def __str__(self):
         status = "Орындалды" if self._done else "Орындалмады"
         return f"{self._title} | {self._deadline} | {status}"
