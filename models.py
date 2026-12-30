@@ -1,0 +1,9 @@
+class Task:
+    def __init__(self, title, deadline, done=False):
+        self._title = title
+        self._deadline = deadline
+        self._done = done
+
+    def __str__(self):
+        status = "Орындалды" if self._done else "Орындалмады"
+        return f"{self._title} | {self._deadline} | {status}"
