@@ -10,3 +10,8 @@ class Task:
     def __str__(self):
         status = "Орындалды" if self._done else "Орындалмады"
         return f"{self._title} | {self._deadline} | {status}"
+ if __name__ == "__main__":
+    t = Task("Есеп тапсыру", "2026-12-31")
+    print(t)
+    t.complete()
+    print(t)
