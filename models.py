@@ -16,3 +16,6 @@ class Task:
     print(t)
     t.complete()
     print(t)
+    def is_done(self):
+        """Тапсырманың орындалу күйін қайтарады."""
+        return self._done
