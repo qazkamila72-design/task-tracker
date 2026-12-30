@@ -5,6 +5,7 @@ class Task:
         self._done = done
 
     def complete(self):
+        """Тапсырманы орындалды деп белгілейді."""
         if not self._done:
             self._done = True
     def __str__(self):
